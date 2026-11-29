@@ -6,14 +6,28 @@ function setStatus(t){ $('status').textContent = t; }
 async function search(name, number){
   let q = `name:"${name.replace(/"/g,'')}*"`;
   if (number) q += ` number:${number}`;
-  setStatus('Searching…');
-  try {
-    const r = await fetch(`${API}?q=${encodeURIComponent(q)}&pageSize=12&orderBy=-set.releaseDate`);
-    if (!r.ok) throw new Error(r.status);
-    const { data } = await r.json();
-    render(data);
-    setStatus(data.length ? `${data.length} result(s)` : 'No matches. Try editing the name.');
-  } catch (e) { setStatus('Lookup failed: ' + e.message); }
+  const url = `${API}?q=${encodeURIComponent(q)}&pageSize=12`;
+  // api.pokemontcg.io intermittently returns 500/502/503/504, so retry with backoff.
+  const MAX = 6;
+  let lastErr = '';
+  for (let i = 1; i <= MAX; i++) {
+    setStatus(i === 1 ? 'Searching…' : `Card database is busy, retrying (${i}/${MAX})…`);
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 15000);
+      const r = await fetch(url, { signal: ctl.signal });
+      clearTimeout(timer);
+      if (r.ok) {
+        const { data } = await r.json();
+        render(data);
+        return setStatus(data.length ? `${data.length} result(s)` : 'No matches. Check the spelling or edit the name.');
+      }
+      lastErr = String(r.status);
+      if (r.status < 500 && r.status !== 429) break; // client error: retrying won't help
+    } catch (e) { lastErr = e.name === 'AbortError' ? 'timeout' : e.message; }
+    await new Promise(res => setTimeout(res, 600 * i));
+  }
+  setStatus(`The Pokémon TCG card database is not responding (${lastErr}). It is an outage on their side, not your photo. Tap Search to try again.`);
 }
 
 function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
