@@ -1,0 +1,73 @@
+CARD TRACKER - WINDOWS GUIDE (no coding needed)
+================================================
+
+STEP 1 - Install Python (one time)
+  Go to https://www.python.org/downloads/release/python-3129/ , scroll to "Files" and download
+  "Windows installer (64-bit)". Use version 3.12 (newest versions can lack some packages). Run it.
+  IMPORTANT: tick the box "Add python.exe to PATH" on the first screen.
+
+STEP 2 - Unzip this folder somewhere easy (e.g. Documents\card-tracker).
+  Right-click the zip > Extract All.
+
+STEP 3 - Double-click  setup.bat  (one time, takes a few minutes).
+  It installs everything. Wait for "Done!".
+
+STEP 3.5 - Try it at home
+  Double-click  start.bat , then open  http://localhost:8000  in your browser.
+  FIRST TIME: click "New here? Create an account" and make YOUR account before anyone else does.
+  (Your first account automatically gets any cards you saved before accounts existed.)
+  Then use "Upload" on the Scan tab to test with a photo of a card.
+
+STEP 4 - Use it on your phone while out (needs your PC turned on and online)
+  a) Install the free tunnel tool (one time): press the Windows key, type  cmd , Enter, then paste:
+        winget install Cloudflare.cloudflared
+     Close and reopen the window afterwards.
+  b) Double-click  start_online.bat , make up an INVITE CODE (letters/numbers).
+  c) It prints a web address ending in  trycloudflare.com . Open it on your phone.
+  d) Sign in with your account. Add to Home Screen from the browser menu.
+  e) To let a friend in (up to 10 accounts total): send them the web address AND the invite code.
+     They tap "Create an account", pick a username + password. Their cards are private to them.
+  Note: the address changes each time you start it. Keep both black windows open.
+
+FORGOT PASSWORD
+  Double-click  reset_password.bat , type the person's username, choose a new password for them,
+  and tell it to them. (To see all accounts: it lists them first.)
+
+VARIANTS (Holofoil, Reverse Holofoil, Normal, 1st Edition...)
+  Many cards have several versions with different prices. When you add a card, pick the version you own;
+  its price, chart and your collection value all use that version. You can change it later with Edit.
+  Cards you saved earlier are counted as the card's standard version (Normal, else Holofoil) until you
+  change them - check your Edit buttons.
+
+PRICE CHARTS
+  Tap any card (in your collection, scan results or search) to see its price chart.
+  The Collection tab shows your whole collection's value over time.
+  Prices come from TCGplayer's market prices via TCGCSV (free), updated daily.
+  When a card is added to your collection (or you open it), the app downloads its recent history in the
+  background - about 2 weeks of daily prices plus weekly points back ~6 months. This takes a minute or two
+  per card the first time (it shows "Fetching price history"). After that it adds a new point every day
+  while the app is running (it checks a few times a day), or tap "Refresh prices".
+  Every card the app can match to TCGplayer (about 99%) now gets a fresh price every day, including the newest
+  sets, promos and Trainer Gallery cards. Full history (the chart) is built for cards in your collection or that
+  you open. A few cards (some odd promos) have no TCGplayer listing, so no price or history - the card sheet says so.
+  To see the numbers for YOUR cards, double-click check_prices.bat (first run downloads a product list, 2-3 min).
+  Want a longer history? Set BACKFILL_WEEKS (default 26) before starting, e.g. 52 for a year.
+
+HOW ACCURATE IS SCANNING? (real-photo test)
+  Every time you scan a card and tap "+ Add" on the correct match, the app records whether its FIRST guess
+  was right, and keeps the photo on your PC (never uploaded anywhere). If none of the 5 guesses is right,
+  tap "None of these - search by name" so that miss is counted too. Under the results you'll see a line like
+  "first guess right 14 of 20 (70%)".
+  To test properly: scan 20-30 of your real cards in different lighting, on different backgrounds
+  (table, playmat, hand), flat and slightly tilted, sleeved and not. Then double-click  test_scans.bat
+  and send me the output - it lists every card it got wrong so I can see what to improve.
+
+PUTTING IT ONLINE PROPERLY (no PC needed)
+  See HOSTING.md. Double-click export_catalog.bat first.
+
+MORE CARDS
+  This folder includes about 5,000 cards. Double-click  update_catalog.bat  to download the rest
+  (a few hours; you can close it and re-run later - it continues).
+
+IF SOMETHING GOES WRONG
+  Copy the red error text and send it to me.
