@@ -1,0 +1,24 @@
+# Netlify serves the installable web app in web/. The Python (FastAPI) server that does the scanning,
+# accounts and prices can't run on Netlify, so it is hosted separately (see HOSTING.md) and Netlify
+# forwards the app's /api and /healthz requests to it.
+#
+# Set the API_ORIGIN environment variable on Netlify to that server's address
+# (for example https://your-app.up.railway.app) and redeploy. Until it is set, /api answers with a
+# "server not connected" message that the app shows instead of failing silently.
+#
+# base = "web" keeps Netlify from installing the server's Python packages (requirements.txt),
+# which the web app doesn't need. publish and command are relative to web/.
+[build]
+  base = "web"
+  publish = "."
+  command = '''
+if [ -n "$API_ORIGIN" ]; then
+  o="${API_ORIGIN%/}"
+  printf '/api/* %s/api/:splat 200!\n/healthz %s/healthz 200!\n' "$o" "$o" > _redirects
+  echo "Forwarding /api and /healthz to $o"
+else
+  echo '{"detail":"The card server is not connected yet. Set API_ORIGIN on Netlify and redeploy."}' > api-unavailable.json
+  printf '/api/* /api-unavailable.json 503!\n/healthz /api-unavailable.json 503!\n' > _redirects
+  echo "API_ORIGIN is not set: /api answers with a placeholder message"
+fi
+'''
