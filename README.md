@@ -5,9 +5,9 @@ A simple Pokemon card scanner. Take a photo of a card, OCR reads the name and nu
 
 ## Run locally
 ```bash
-python3 -m http.server 8000
+cd web && python3 -m http.server 8000
 ```
 Open http://localhost:8000. Camera capture on a phone needs HTTPS, so use a deployed URL there.
 
 ## Deploy
-Static site, no build step. Deploy the repo root to GitHub Pages (workflow included), Netlify or Vercel.
+Static site, no build step. The app lives in `web/`. Netlify uses `netlify.toml` (base `web`); GitHub Pages uses the included workflow.
