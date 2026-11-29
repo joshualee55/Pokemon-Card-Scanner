@@ -11,6 +11,11 @@
 [build]
   base = "web"
   publish = "."
+
+# Serverless proxy for the Pokémon TCG API (see web/netlify/functions/cards.js).
+# Set POKEMONTCG_API_KEY in Netlify's environment variables.
+[functions]
+  directory = "netlify/functions"
   command = '''
 if [ -n "$API_ORIGIN" ]; then
   o="${API_ORIGIN%/}"

@@ -1,12 +1,16 @@
 const $ = id => document.getElementById(id);
 const API = 'https://api.pokemontcg.io/v2/cards';
+const PROXY = '/.netlify/functions/cards';
 
 function setStatus(t){ $('status').textContent = t; }
 
 async function search(name, number){
   let q = `name:"${name.replace(/"/g,'')}*"`;
   if (number) q += ` number:${number}`;
-  const url = `${API}?q=${encodeURIComponent(q)}&pageSize=12`;
+  const qs = `q=${encodeURIComponent(q)}&pageSize=12`;
+  // Prefer the serverless proxy (holds the API key, retries upstream, caches).
+  // If it is not available (local dev, not deployed), fall back to the public API directly.
+  let useProxy = true;
   // api.pokemontcg.io intermittently returns 500/502/503/504, so retry with backoff.
   const MAX = 6;
   let lastErr = '';
@@ -14,9 +18,10 @@ async function search(name, number){
     setStatus(i === 1 ? 'Searching…' : `Card database is busy, retrying (${i}/${MAX})…`);
     try {
       const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 15000);
-      const r = await fetch(url, { signal: ctl.signal });
+      const timer = setTimeout(() => ctl.abort(), 20000);
+      const r = await fetch(`${useProxy ? PROXY : API}?${qs}`, { signal: ctl.signal });
       clearTimeout(timer);
+      if (useProxy && (r.status === 404 || r.status === 405)) { useProxy = false; i--; continue; }
       if (r.ok) {
         const { data } = await r.json();
         render(data);
